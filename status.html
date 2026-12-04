@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สถานะห้องเรียน · NR Classroom</title>
+<meta name="description" content="ตรวจสอบสถานะอุปกรณ์ในห้องเรียนแต่ละห้อง: อินเทอร์เน็ต เครื่องเสียง โปรเจกเตอร์ คอมพิวเตอร์ และแอร์">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --side:#0B1220; --side-text:#C9D2E0; --side-line:#2A3548;
+  --bg:#F4F6F9; --surface:#FFFFFF; --text:#111827; --muted:#5B6575; --line:#E5E8EE; --head:#F8F9FB;
+  --ok:#16A34A; --ok-ink:#166534; --ok-bg:#DCFCE7; --bad:#DC2626; --bad-ink:#B91C1C; --bad-bg:#FEE2E2; --na:#6B7280; --na-bg:#F1F3F6;
+  --accent:#111827; --accent-ink:#FFFFFF; --on-ok:#fff; --on-bad:#fff; --on-na:#fff;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0F1623; --surface:#161F2E; --text:#E8ECF3; --muted:#9AA7BB; --line:#263248; --head:#1A2436;
+    --ok:#4ADE80; --ok-ink:#86EFAC; --ok-bg:#15392A; --bad:#F87171; --bad-ink:#FCA5A5; --bad-bg:#3F1D1D; --na:#93A0B4; --na-bg:#1E293B;
+    --accent:#E8ECF3; --accent-ink:#0F1623; --on-ok:#052E16; --on-bad:#450A0A; --on-na:#0F1623;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 "Noto Sans Thai",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,a{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3B82F6;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* แถบบน */
+.bar{background:var(--side);color:var(--side-text)}
+.bar-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{text-decoration:none;display:block;line-height:1.3}
+.brand b{display:block;color:#fff;font-size:1.1rem}
+.brand small{color:#8A97AD;font-size:.8rem}
+.staff{color:var(--side-text);font-size:.88rem;text-decoration:none;border:1px solid var(--side-line);border-radius:10px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.staff:hover{background:#1B2638;color:#fff}
+
+.wrap{max-width:1080px;margin:0 auto;padding:20px 20px 56px}
+
+/* สรุปรวม: คำตอบหลักของหน้านี้ */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;gap:18px;align-items:center}
+.hero-ic{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--na);color:var(--on-na)}
+.hero-ic svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hero.ok .hero-ic{background:var(--ok);color:var(--on-ok)} .hero.bad .hero-ic{background:var(--bad);color:var(--on-bad)}
+.hero h1{margin:0;font-size:1.7rem;line-height:1.3;font-weight:700}
+.hero p{margin:4px 0 0;color:var(--muted)}
+.hero .bar-meter{margin-top:12px;height:8px;border-radius:99px;background:var(--na-bg);overflow:hidden;max-width:420px}
+.hero .bar-meter i{display:block;height:100%;background:var(--na)}
+.hero.ok .bar-meter i{background:var(--ok)} .hero.bad .bar-meter i{background:var(--bad)}
+
+/* เครื่องมือ: วันที่ + ค้นหา */
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:18px 0 6px}
+.datenav{display:flex;align-items:center;gap:6px}
+.dbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.dbtn:hover:not(:disabled){background:var(--head)} .dbtn:disabled{opacity:.4;cursor:not-allowed}
+.dbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dlabel{font-weight:600;padding:0 8px;min-width:0}
+.today{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 14px;min-height:44px;cursor:pointer;font-weight:600}
+.today:hover{background:var(--head)} .today[hidden]{display:none}
+.search{position:relative;flex:1 1 220px;max-width:340px;margin-left:auto}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.search input{width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 42px}
+.meta{color:var(--muted);font-size:.85rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 18px}
+.meta button{background:none;border:0;padding:6px 2px;color:inherit;text-decoration:underline;cursor:pointer;min-height:32px}
+
+/* กลุ่มห้อง */
+section.grp{margin-top:26px}
+section.grp>h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.1rem;line-height:1.4}
+.count{background:var(--na-bg);color:var(--muted);border-radius:99px;font-size:.8rem;font-weight:600;padding:0 10px;min-width:28px;text-align:center}
+.grp.bad .count{background:var(--bad-bg);color:var(--bad-ink)} .grp.ok .count{background:var(--ok-bg);color:var(--ok-ink)}
+
+/* การ์ดห้องที่มีปัญหา */
+.issues{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0;font-size:1.15rem;line-height:1.35}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 11px 2px 9px;font-size:.84rem;font-weight:600;white-space:nowrap;background:var(--na-bg);color:var(--na)}
+.pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pill.bad{background:var(--bad-bg);color:var(--bad-ink)} .pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.lbl{margin:14px 0 8px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.fails{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fails li{display:flex;align-items:center;gap:10px;font-weight:600}
+.fails .ico{width:30px;height:30px;flex:none;border-radius:9px;background:var(--bad-bg);color:var(--bad-ink);padding:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.note{margin:12px 0 0;background:var(--head);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.note b{display:block;font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:2px}
+.card-f{margin:12px 0 0;color:var(--muted);font-size:.85rem}
+
+/* ห้องที่ปกติ */
+.okgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.okgrid li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;min-height:52px}
+.okgrid .nm{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.okgrid time{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.okgrid .tick{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ok-bg);color:var(--ok-ink);display:grid;place-items:center}
+.okgrid .tick svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* ยังไม่ตรวจ */
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{background:var(--na-bg);color:var(--muted);border-radius:99px;padding:5px 14px;font-size:.92rem}
+
+.state{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted);margin-top:20px}
+.state b{display:block;color:var(--text);margin-bottom:4px}
+.state.err{border-color:var(--bad);color:var(--bad-ink)}
+
+.foot{margin-top:36px;color:var(--muted);font-size:.85rem}
+
+@media (max-width:560px){
+  .wrap{padding:16px 14px 48px}
+  .hero{padding:18px;gap:14px;align-items:flex-start}
+  .hero-ic{width:52px;height:52px}.hero-ic svg{width:26px;height:26px}
+  .hero h1{font-size:1.4rem}
+  .search{max-width:none;margin-left:0;flex-basis:100%}
+  .staff{font-size:.82rem;padding:8px 10px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero,.card,.okgrid li{animation:in .25s ease-out both}
+  @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="status.html"><b>NR Classroom</b><small>สถานะห้องเรียน</small></a>
+    <a class="staff" href="index.html">บุคลากร · เข้าสู่ระบบ</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="hero" aria-live="polite" aria-busy="true">
+    <div class="hero-ic" aria-hidden="true" id="hero-ic"></div>
+    <div>
+      <h1 id="hero-h">กำลังโหลดสถานะห้อง…</h1>
+      <p id="hero-p"></p>
+      <div class="bar-meter" id="meter" hidden aria-hidden="true"><i id="meter-i"></i></div>
+    </div>
+  </section>
+
+  <div class="tools">
+    <div class="datenav" role="group" aria-label="เลือกวันที่">
+      <button class="dbtn" id="prev" type="button" aria-label="วันก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <time class="dlabel" id="dlabel"></time>
+      <button class="dbtn" id="next" type="button" aria-label="วันถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="today" id="today" type="button" hidden>กลับไปวันนี้</button>
+    </div>
+    <label class="search"><span class="sr">ค้นหาห้อง</span>
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="ค้นหาห้อง เช่น 102" autocomplete="off" inputmode="search">
+    </label>
+  </div>
+  <p class="meta"><span id="updated"></span><button type="button" id="refresh">รีเฟรชตอนนี้</button></p>
+
+  <div id="out"></div>
+
+  <p class="foot">แสดงผลตรวจล่าสุดของแต่ละห้องในวันที่เลือก และรีเฟรชเองทุก 1 นาที · หน้านี้ดูได้อย่างเดียว หากพบปัญหาที่ยังไม่แสดงในรายการ โปรดแจ้งเจ้าหน้าที่</p>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var ITEMS=[
+    {id:"net",label:"อินเทอร์เน็ต",ic:'<svg class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/></svg>'},
+    {id:"mic",label:"เครื่องเสียงและไมโครโฟน",ic:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},
+    {id:"proj",label:"โปรเจกเตอร์",ic:'<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="9" rx="2"/><circle cx="14" cy="12.5" r="2.5"/><path d="M6 17v2M18 17v2"/></svg>'},
+    {id:"comp",label:"คอมพิวเตอร์",ic:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'},
+    {id:"air",label:"แอร์",ic:'<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="8" rx="2"/><path d="M6 16v2M12 16v4M18 16v2"/></svg>'}
+  ];
+  var IC={
+    ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    bad:'<svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+    wait:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+  };
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function pad(n){return n<10?"0"+n:""+n;}
+  function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes());}
+  function startOfDay(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+
+  var CFG=window.NR_CONFIG||{};
+  var URL_=String(CFG.SUPABASE_URL||"").trim().replace(/\/$/,""),KEY=String(CFG.SUPABASE_ANON_KEY||"").trim();
+  var day=startOfDay(new Date()),rows=[],q="",ticket=0,loaded=false,fetchedAt=null;
+
+  function isToday(){return iso(day)===iso(new Date());}
+  function dayLabel(){
+    try{return day.toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+    catch(e){return iso(day);}
+  }
+  function statusOf(r){
+    if(!r.checked_at)return "none";
+    return ITEMS.some(function(it){return r[it.id]==="bad";})?"bad":"ok";
+  }
+
+  function hero(kind,head,sub,meter){
+    var h=$("hero");h.className="hero "+kind;h.setAttribute("aria-busy","false");
+    $("hero-ic").innerHTML=kind==="ok"?IC.ok:kind==="bad"?IC.bad:IC.wait;
+    $("hero-h").textContent=head;$("hero-p").textContent=sub||"";
+    var m=$("meter");m.hidden=meter==null;if(meter!=null)$("meter-i").style.width=Math.round(meter*100)+"%";
+  }
+  function showError(title,msg){
+    hero("none",title,"");$("out").innerHTML='<div class="state err"><b>'+esc(title)+'</b>'+esc(msg)+'</div>';
+    $("updated").textContent="";
+  }
+
+  function render(){
+    $("dlabel").textContent=dayLabel();$("dlabel").setAttribute("datetime",iso(day));
+    $("next").disabled=isToday();$("today").hidden=isToday();
+    if(!loaded)return;
+    var all=rows.map(function(r){r._s=statusOf(r);return r;});
+    var total=all.length,bad=all.filter(function(r){return r._s==="bad";}),ok=all.filter(function(r){return r._s==="ok";}),none=all.filter(function(r){return r._s==="none";});
+    var checked=bad.length+ok.length;
+    if(!total){hero("none","ยังไม่มีรายชื่อห้อง","");$("out").innerHTML='<div class="state"><b>ยังไม่มีข้อมูลห้อง</b>ผู้ดูแลระบบยังไม่ได้เพิ่มห้องเรียน</div>';return;}
+    if(checked===0)hero("none",isToday()?"ยังไม่มีการตรวจห้องวันนี้":"ไม่มีบันทึกการตรวจในวันนี้","ยังไม่สามารถระบุสถานะได้ ลองกลับมาดูอีกครั้งหลังเจ้าหน้าที่ตรวจห้อง",0);
+    else if(bad.length)hero("bad",bad.length+" ห้องมีปัญหา","ตรวจแล้ว "+checked+" จาก "+total+" ห้อง · ดูรายละเอียดด้านล่าง",checked/total);
+    else if(none.length===0)hero("ok","ผ่านทุกห้อง","ตรวจครบ "+total+" ห้อง · อุปกรณ์พร้อมใช้งาน",1);
+    else hero("ok","ห้องที่ตรวจแล้วผ่านทั้งหมด","ตรวจแล้ว "+checked+" จาก "+total+" ห้อง · อีก "+none.length+" ห้องยังไม่ได้ตรวจ",checked/total);
+
+    var ql=q.trim().toLowerCase(),f=function(r){return !ql||r.room.toLowerCase().indexOf(ql)>=0;};
+    var fb=bad.filter(f),fo=ok.filter(f),fn=none.filter(f),h="";
+    if(fb.length){
+      h+='<section class="grp bad"><h2>ห้องที่มีปัญหา <span class="count">'+fb.length+'</span></h2><div class="issues">'+fb.map(function(r){
+        var fails=ITEMS.filter(function(it){return r[it.id]==="bad";}),n=fails.length,t=new Date(r.checked_at);
+        return '<article class="card"><div class="card-h"><h3>'+esc(r.room)+'</h3><span class="pill bad">'+IC.bad+(n===ITEMS.length?"ไม่ผ่านทุกรายการ":"ไม่ผ่าน "+n+" รายการ")+'</span></div>'+
+          '<p class="lbl">รายการที่ไม่ผ่าน</p><ul class="fails">'+fails.map(function(it){return '<li>'+it.ic+'<span>'+esc(it.label)+'</span></li>';}).join("")+'</ul>'+
+          (r.note?'<p class="note"><b>อาการที่แจ้ง</b>'+esc(r.note)+'</p>':'')+
+          '<p class="card-f">ตรวจเมื่อ '+hm(t)+' น.'+(n<ITEMS.length?' · รายการอื่นปกติ':'')+'</p></article>';
+      }).join("")+'</div></section>';
+    }
+    if(fo.length){
+      h+='<section class="grp ok"><h2>ห้องที่ผ่านทุกรายการ <span class="count">'+fo.length+'</span></h2><ul class="okgrid">'+fo.map(function(r){
+        return '<li><span class="tick" aria-hidden="true">'+IC.ok+'</span><span class="nm">'+esc(r.room)+'<span class="sr"> ผ่านทุกรายการ</span></span><time datetime="'+esc(r.checked_at)+'">'+hm(new Date(r.checked_at))+' น.</time></li>';
+      }).join("")+'</ul></section>';
+    }
+    if(fn.length){
+      h+='<section class="grp"><h2>ยังไม่ได้ตรวจ <span class="count">'+fn.length+'</span></h2><ul class="chips">'+fn.map(function(r){return '<li>'+esc(r.room)+'</li>';}).join("")+'</ul></section>';
+    }
+    if(!h)h='<div class="state"><b>ไม่พบห้องที่ค้นหา</b>ลองพิมพ์เลขห้องหรือชื่อห้องใหม่</div>';
+    $("out").innerHTML=h;
+    $("updated").textContent=fetchedAt?"อัปเดตล่าสุด "+hm(fetchedAt)+" น.":"";
+  }
+
+  function load(silent){
+    if(!URL_||!KEY||/YOUR_/.test(URL_+KEY)){showError("ยังไม่ได้ตั้งค่าฐานข้อมูล","แก้ไฟล์ config.js ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY");return;}
+    var my=++ticket,hd={"Content-Type":"application/json","apikey":KEY};
+    if(/^eyJ/.test(KEY))hd.Authorization="Bearer "+KEY;
+    if(!silent){$("hero").setAttribute("aria-busy","true");}
+    fetch(URL_+"/rest/v1/rpc/public_room_status",{method:"POST",headers:hd,body:JSON.stringify({p_day:iso(day)})}).then(function(r){
+      if(r.ok)return r.json();
+      return r.text().then(function(t){var e=new Error(t);e.status=r.status;throw e;});
+    }).then(function(data){
+      if(my!==ticket)return;
+      rows=data;loaded=true;fetchedAt=new Date();render();
+    }).catch(function(e){
+      if(my!==ticket)return;
+      if(loaded&&silent){$("updated").textContent="รีเฟรชไม่สำเร็จ แสดงข้อมูลล่าสุดเมื่อ "+hm(fetchedAt)+" น.";return;}
+      if(e&&(e.status===404||/PGRST202|could not find/i.test(e.message||"")))showError("ยังไม่ได้เปิดใช้หน้าสถานะสาธารณะ","ผู้ดูแลระบบต้องรันไฟล์ public_status.sql ใน Supabase ก่อน");
+      else showError("โหลดสถานะไม่สำเร็จ","ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองรีเฟรชอีกครั้ง");
+    });
+  }
+
+  function go(d){day=startOfDay(d);loaded=false;$("out").innerHTML="";render();load(false);}
+  $("prev").onclick=function(){go(new Date(day.getFullYear(),day.getMonth(),day.getDate()-1));};
+  $("next").onclick=function(){if(!isToday())go(new Date(day.getFullYear(),day.getMonth(),day.getDate()+1));};
+  $("today").onclick=function(){go(new Date());};
+  $("refresh").onclick=function(){load(true);};
+  $("q").oninput=function(){q=this.value;render();};
+
+  function tick(){if(!document.hidden&&isToday())load(true);}
+  setInterval(tick,60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)tick();});
+  render();load(false);
+})();
+</script>
+</body>
+</html>
