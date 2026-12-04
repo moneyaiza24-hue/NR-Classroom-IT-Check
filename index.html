@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NR Classroom IT Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --side:#0B1220; --side-text:#C9D2E0; --side-active:#1B2638; --side-line:#2A3548;
+  --bg:#F4F6F9; --surface:#FFFFFF; --text:#111827; --muted:#6B7280; --line:#E5E8EE; --head:#F8F9FB;
+  --ok:#16A34A; --ok-bg:#DCFCE7; --bad:#DC2626; --bad-bg:#FEE2E2; --warn:#D97706; --na:#9CA3AF; --na-bg:#F1F3F6;
+  --accent:#111827; --accent-ink:#FFFFFF;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1623; --surface:#161F2E; --text:#E8ECF3; --muted:#93A0B4; --line:#263248; --head:#1A2436;
+    --ok:#4ADE80; --ok-bg:#15392A; --bad:#F87171; --bad-bg:#3F1D1D; --warn:#FBBF24; --na:#7B889C; --na-bg:#1E293B;
+    --accent:#E8ECF3; --accent-ink:#0F1623;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1623; --surface:#161F2E; --text:#E8ECF3; --muted:#93A0B4; --line:#263248; --head:#1A2436;
+  --ok:#4ADE80; --ok-bg:#15392A; --bad:#F87171; --bad-bg:#3F1D1D; --warn:#FBBF24; --na:#7B889C; --na-bg:#1E293B;
+  --accent:#E8ECF3; --accent-ink:#0F1623;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 "Noto Sans Thai",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--side-text);display:flex;flex-direction:column;padding:18px 12px;gap:6px}
+.brand{padding:0 8px 14px}
+.brand b{display:block;font-size:1.15rem;color:#fff;line-height:1.3}
+.brand small{font-size:.78rem;color:#8A97AD}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;color:var(--side-text);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--side-active)}
+nav a[aria-current=page]{background:var(--side-active);color:#fff}
+nav svg,.ind svg,.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:.75rem;padding:0 7px;min-width:20px;text-align:center}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 4px}
+.side-foot button{background:transparent;border:2px solid #E5E9F2;color:#fff;border-radius:10px;padding:10px;font-weight:500;cursor:pointer}
+.side-foot button:hover{background:var(--side-active)}
+.side-foot small{color:#8A97AD;font-size:.76rem}
+.side-foot .link{border:0;color:#8A97AD;font-size:.78rem;padding:2px;text-align:left;font-weight:400;text-decoration:underline}
+.main{min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border-bottom:1px solid var(--line);padding:16px 24px}
+.top h1{margin:0;font-size:1.35rem;line-height:1.3}
+.top p{margin:0;color:var(--muted);font-size:.88rem}
+.primary{background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #3B82F6;outline-offset:2px}
+.content{padding:20px 24px 40px}
+.search{position:relative;margin-bottom:16px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.search input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px 11px 40px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{background:var(--head);text-align:left;font-size:.78rem;font-weight:600;color:var(--muted);padding:14px 14px;letter-spacing:.02em}
+td{padding:14px;border-top:1px solid var(--line);vertical-align:middle}
+td.room{font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--na)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)}
+.ind{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:99px;font-size:.82rem;font-weight:600;margin-right:6px;background:var(--na-bg);color:var(--na)}
+.ind.ok{background:var(--ok-bg);color:var(--ok)} .ind.bad{background:var(--bad-bg);color:var(--bad)}
+.ind svg{width:15px;height:15px}
+.issue{display:flex;gap:8px;align-items:flex-start;color:var(--bad)}
+.issue.none{color:var(--muted)}
+.mini{background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-weight:500;font-size:.85rem}
+.mini:hover{background:var(--head)}
+.mini.x{color:var(--muted);margin-left:4px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.toast{margin:10px 0 0;min-height:1.4em;font-weight:500}
+.toast.err{color:var(--bad)} .toast.good{color:var(--ok)}
+.datebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.datebar .dl{font-weight:600;font-size:1.05rem;margin:0 4px}
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;max-width:340px}
+.cal[hidden]{display:none}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calg .wd{font-size:.78rem;color:var(--muted);padding:4px 0}
+.cd{position:relative;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 0 10px;cursor:pointer;min-height:40px}
+.cd:hover{background:var(--head)}
+.cd.today{border-color:var(--muted)}
+.cd[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.cd .pt{position:absolute;left:50%;bottom:4px;width:6px;height:6px;border-radius:50%;transform:translateX(-50%);background:transparent}
+.cd .pt.ok{background:var(--ok)} .cd .pt.bad{background:var(--bad)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin-top:10px}
+.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--text);width:min(520px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(5,10,20,.55)}
+.dlg{padding:20px}
+.dlg h2{margin:0 0 14px;font-size:1.15rem}
+.fld{margin-bottom:12px}
+.fld label.f{display:block;font-weight:500;margin-bottom:4px;font-size:.9rem}
+.fld input[type=text],.fld input[type=date],.fld textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.fld textarea{min-height:68px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{border-top:1px solid var(--line);padding:10px 0}
+.chk .q{font-weight:600;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts div{position:relative}
+.opts input{position:absolute;opacity:0}
+.opts label{display:block;text-align:center;padding:10px 6px;border:2px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;min-height:44px}
+.opts input:focus-visible+label{outline:3px solid #3B82F6;outline-offset:2px}
+.opts input[value=ok]:checked+label{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opts input[value=bad]:checked+label{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.dact{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  aside{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px}
+  .brand{padding:0 8px 0 0}
+  nav{flex-direction:row;flex:1}
+  nav a{padding:8px 10px}
+  .side-foot{margin-top:0;flex-direction:row;align-items:center;width:100%}
+  .side-foot small{display:none}
+  .top{padding:14px 16px;flex-wrap:wrap} .content{padding:16px}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){.mini,.primary,.ghost,nav a{transition:background .15s}}
+
+/* ===== Login ===== */
+.app[hidden]{display:none}
+.gate{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;min-height:100vh;min-height:100dvh;background:var(--bg)}
+.gate[hidden]{display:none}
+.g-art{background:var(--side);color:var(--side-text);padding:40px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.g-art .brand{padding:0}
+.g-art .brand b{font-size:1.3rem}
+.g-list p{margin:0 0 6px;font-size:.8rem;color:#8A97AD}
+.g-list ul{list-style:none;margin:0;padding:0}
+.g-list li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--side-line);font-weight:500}
+.g-list li .ico{color:#8A97AD}
+.g-main{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.g-card{width:min(400px,100%)}
+.g-card h1{margin:0 0 4px;font-size:1.6rem;line-height:1.3}
+.g-sub{margin:0 0 22px;color:var(--muted)}
+.g-card .fld{margin-bottom:14px}
+.g-card .fld input[type=text],.g-card .fld input[type=password]{padding:11px 12px;min-height:46px}
+.fld input[type=password],.fld select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.pw{position:relative}
+.pw input{padding-right:70px!important}
+.pwt{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;border-radius:6px;padding:6px 10px;color:var(--muted);font-weight:500;font-size:.85rem;cursor:pointer}
+.pwt:hover{color:var(--text);background:var(--head)}
+.rem{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.9rem}
+.rem input{width:18px;height:18px;margin:0}
+.primary.wide{width:100%;padding:12px 16px;margin-top:4px}
+.primary:disabled{opacity:.6;cursor:progress}
+.g-hint{margin:18px 0 0;color:var(--muted);font-size:.82rem}
+.who{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--side-line)}
+.who .av{width:32px;height:32px;border-radius:50%;background:var(--side-active);color:#fff;display:grid;place-items:center;flex:none}
+.who .av svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.who .wt{min-width:0}
+.who b{display:block;color:#fff;font-size:.9rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-act{display:flex;gap:14px;flex-wrap:wrap}
+.urow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.urow:first-child{border-top:0}
+.urow .ui small{display:block;color:var(--muted);font-size:.82rem}
+.urow .ua{display:flex;gap:4px;flex-wrap:wrap}
+.urow.reset{border-top:0;padding-top:0;margin-top:-4px}
+.urow.reset input{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.you{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99px;background:var(--na-bg);color:var(--muted);font-size:.74rem;font-weight:600;vertical-align:1px}
+.udiv{margin:16px 0 10px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem}
+@media (min-width:821px){
+  .app>aside{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto}
+}
+@media (max-width:820px){
+  .gate{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .g-art{padding:16px 20px;gap:0}
+  .g-art .g-list{display:none}
+  .g-main{align-items:flex-start;padding:28px 16px}
+  .side-foot{flex-wrap:wrap}
+  .who{margin-top:0;padding-top:0;border-top:0}
+}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <section class="g-art">
+    <div class="brand"><b>NR Classroom</b><small>IT Check · ตรวจก่อนเริ่มสอน</small></div>
+    <div class="g-list"><p>รายการที่ตรวจทุกห้อง</p><ul id="g-items"></ul></div>
+  </section>
+  <main class="g-main">
+    <form class="g-card" id="auth" novalidate>
+      <h1 id="g-title">เข้าสู่ระบบ</h1>
+      <p class="g-sub" id="g-sub"></p>
+      <div class="fld" id="g-name-f" hidden><label class="f" for="g-name">ชื่อที่แสดง</label><input type="text" id="g-name" autocomplete="name" placeholder="เช่น คุณสมชาย"></div>
+      <div class="fld"><label class="f" for="g-user">ชื่อผู้ใช้</label><input type="text" id="g-user" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="fld"><label class="f" for="g-pass">รหัสผ่าน</label><div class="pw"><input type="password" id="g-pass" autocomplete="current-password"><button type="button" class="pwt" id="g-toggle" aria-pressed="false" aria-label="แสดงรหัสผ่าน">แสดง</button></div></div>
+      <div class="fld" id="g-pass2-f" hidden><label class="f" for="g-pass2">ยืนยันรหัสผ่าน</label><input type="password" id="g-pass2" autocomplete="new-password"></div>
+      <div class="fld" id="g-rem-f"><label class="rem"><input type="checkbox" id="g-remember">จดจำการเข้าสู่ระบบในเครื่องนี้</label></div>
+      <p class="toast err" id="g-err" role="alert"></p>
+      <button type="submit" class="primary wide" id="g-go">เข้าสู่ระบบ</button>
+      <p class="g-hint" id="g-hint"></p>
+      <button type="button" class="mini" id="g-switch" style="margin-top:10px" hidden></button>
+    </form>
+  </main>
+</div>
+
+<div class="app" id="app" hidden>
+<aside>
+  <div class="brand"><b>NR Classroom</b><small>IT Check · ตรวจก่อนเริ่มสอน</small></div>
+  <nav aria-label="เมนูหลัก">
+    <a href="#dashboard" id="n-dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>แดชบอร์ด</a>
+    <a href="#alerts" id="n-alerts"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>ห้องที่มีปัญหา<span class="cnt" id="alert-cnt">0</span></a>
+    <a href="#history" id="n-history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>ประวัติการตรวจ</a>
+  </nav>
+  <div class="side-foot">
+    <button type="button" id="copy">คัดลอกสรุปส่งไลน์</button>
+    <small>สรุปผลตรวจของวันที่เลือก</small>
+    <button type="button" id="clear" class="link">ล้างผลตรวจทั้งหมด</button>
+    <div class="who"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="wt"><b id="who-name"></b><small id="who-role"></small></span></div>
+    <div class="who-act"><button type="button" id="users" class="link" hidden>จัดการผู้ใช้</button><button type="button" id="logout" class="link">ออกจากระบบ</button></div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="top">
+    <div><h1 id="title">ระบบตรวจความพร้อมห้องเรียน</h1><p id="sub"></p></div>
+    <button type="button" class="primary" id="open">+ ตรวจห้อง</button>
+  </div>
+  <div class="content"><div id="dayctl"><div class="datebar"><button type="button" class="mini" id="d-prev" aria-label="วันก่อนหน้า">‹</button><span class="dl" id="d-label"></span><button type="button" class="mini" id="d-next" aria-label="วันถัดไป">›</button><button type="button" class="mini" id="d-today">วันนี้</button><button type="button" class="mini" id="d-cal" aria-expanded="true">ซ่อนปฏิทิน</button></div><div class="cal" id="cal"></div></div>
+    <div class="search" id="searchbox">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="text" id="q" placeholder="ค้นหาห้องเรียน..." aria-label="ค้นหาห้องเรียน" autocomplete="off">
+    </div>
+    <div class="panel"><div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div><div class="empty" id="empty" hidden></div></div>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  </div>
+</div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dlg">
+    <h2 id="dt">บันทึกการตรวจห้องเรียน</h2>
+    <div class="two">
+      <div class="fld"><label class="f" for="f-room">ห้องเรียน</label><input type="text" id="f-room" list="roomlist" autocomplete="off" placeholder="เลือกหรือพิมพ์ชื่อห้องใหม่"></div>
+      <div class="fld"><label class="f" for="f-who">ผู้ตรวจ</label><input type="text" id="f-who" autocomplete="off" placeholder="ชื่อผู้ตรวจ"></div>
+    </div>
+    <datalist id="roomlist"></datalist>
+    <div class="fld"><label class="f" for="f-date">วันที่ตรวจ</label><input type="date" id="f-date"></div>
+    <div id="checks"></div>
+    <div class="fld" style="margin-top:8px"><label class="f" for="f-note">หมายเหตุ (ถ้าไม่ผ่าน ระบุอาการ)</label><textarea id="f-note" placeholder="เช่น ไมค์ไม่มีเสียง ถ่านหมด"></textarea></div>
+    <p class="toast" id="ferr" role="alert"></p>
+    <div class="dact"><button type="button" class="ghost" id="cancel">ยกเลิก</button><button type="button" class="primary" id="save">บันทึกผลตรวจ</button></div>
+  </div>
+</dialog>
+
+<dialog id="udlg" aria-labelledby="ut">
+  <div class="dlg">
+    <h2 id="ut">จัดการผู้ใช้</h2>
+    <div id="ulist"></div>
+    <h3 class="udiv">อนุญาตผู้ใช้ใหม่</h3>
+    <div class="two">
+      <div class="fld"><label class="f" for="u-name">ชื่อที่แสดง</label><input type="text" id="u-name" autocomplete="off"></div>
+      <div class="fld"><label class="f" for="u-user">ชื่อผู้ใช้</label><input type="text" id="u-user" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    </div>
+    <div class="fld"><label class="f" for="u-role">สิทธิ์</label><select id="u-role"><option value="inspector">ผู้ตรวจ</option><option value="admin">ผู้ดูแลระบบ</option></select></div>
+    <p class="g-hint" style="margin:0 0 8px">เพิ่มชื่อผู้ใช้แล้วแจ้งให้เจ้าตัวกด “ลงทะเบียน” ที่หน้าเข้าสู่ระบบ เพื่อตั้งรหัสผ่านของตัวเอง</p>
+    <p class="toast" id="uerr" role="alert"></p>
+    <div class="dact"><button type="button" class="ghost" id="uclose">ปิด</button><button type="button" class="primary" id="uadd">อนุญาตผู้ใช้</button></div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var ITEMS=[
+    {id:"net",label:"อินเทอร์เน็ต",q:"อินเทอร์เน็ตใช้งานได้",ic:'<svg class="ico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/></svg>'},
+    {id:"mic",label:"เครื่องเสียงและไมโครโฟน",q:"เครื่องเสียงและไมโครโฟนใช้งานได้",ic:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},
+    {id:"proj",label:"โปรเจกเตอร์",q:"โปรเจกเตอร์เปิดติด",ic:'<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="9" rx="2"/><circle cx="14" cy="12.5" r="2.5"/><path d="M6 17v2M18 17v2"/></svg>'},
+    {id:"comp",label:"คอมพิวเตอร์",q:"คอมพิวเตอร์ใช้งานได้",ic:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'},
+    {id:"air",label:"แอร์",q:"แอร์ใช้งานได้",ic:'<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="8" rx="2"/><path d="M6 16v2M12 16v4M18 16v2"/></svg>'}
+  ];
+  var CFG=window.NR_CONFIG||{},sb=null,chan=null,loadedFrom=null;
+  var cur=null,D={rooms:[],recs:[]},view="dashboard",qs="",sel=new Date(),cm,calOpen=true;
+  sel.setHours(0,0,0,0);cm=new Date(sel.getFullYear(),sel.getMonth(),1);
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function pad(n){return n<10?"0"+n:""+n;}
+  function dkey(d){return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+  function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes());}
+  function dm(d){return pad(d.getDate())+"/"+pad(d.getMonth()+1);}
+
+  /* ===== ชั้นฐานข้อมูล (Supabase) ===== */
+  function fail(e){return (e&&e.message)||"เกิดข้อผิดพลาด";}
+  function dbRec(x){return {id:x.id,t:x.checked_at,c:x.created_at,room:x.room,who:x.who||"",by:x.by_username||"",net:x.net,mic:x.mic,proj:x.proj,comp:x.comp,air:x.air,note:x.note||""};}
+  function sortRecs(){D.recs.sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:(a.id<b.id?-1:1);});}
+  function addRec(r){for(var i=0;i<D.recs.length;i++)if(D.recs[i].id===r.id)return false;D.recs.push(r);sortRecs();return true;}
+  function fetchRecs(from,to){
+    var out=[],PAGE=1000;
+    function page(o){
+      var q=sb.from("records").select("*").gte("checked_at",from.toISOString()).order("created_at",{ascending:true}).order("id",{ascending:true}).range(o,o+PAGE-1);
+      if(to)q=q.lt("checked_at",to.toISOString());
+      return q.then(function(r){if(r.error)throw r.error;out=out.concat(r.data);return r.data.length===PAGE?page(o+PAGE):out;});
+    }
+    return page(0);
+  }
+  function loadRooms(){
+    return sb.from("rooms").select("name").eq("active",true).order("sort",{ascending:true}).order("id",{ascending:true}).then(function(r){
+      if(r.error)throw r.error;D.rooms=r.data.map(function(x){return x.name;});
+    });
+  }
+  function load(){
+    loadedFrom=new Date(sel.getFullYear(),sel.getMonth()-2,1);
+    return Promise.all([loadRooms(),fetchRecs(loadedFrom)]).then(function(r){D.recs=r[1].map(dbRec);sortRecs();});
+  }
+  /* โหลดข้อมูลย้อนหลังเพิ่มเมื่อผู้ใช้เปิดดูเดือนที่เก่ากว่าที่โหลดไว้ */
+  function ensureFrom(d){
+    if(!sb||!loadedFrom)return;
+    var from=new Date(d.getFullYear(),d.getMonth(),1);
+    if(from>=loadedFrom)return;
+    var to=loadedFrom;loadedFrom=from;
+    fetchRecs(from,to).then(function(rows){rows.map(dbRec).forEach(addRec);render();},function(e){loadedFrom=to;toast("โหลดข้อมูลย้อนหลังไม่สำเร็จ: "+fail(e),"err");});
+  }
+  function subscribe(){
+    if(chan)return;
+    chan=sb.channel("nr-sync")
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"records"},function(p){if(addRec(dbRec(p.new)))render();})
+      .on("postgres_changes",{event:"DELETE",schema:"public",table:"records"},function(p){var id=p.old&&p.old.id;if(!id)return;D.recs=D.recs.filter(function(x){return x.id!==id;});render();})
+      .on("postgres_changes",{event:"*",schema:"public",table:"rooms"},function(){loadRooms().then(render);})
+      .subscribe();
+  }
+  function unsubscribe(){if(chan&&sb){try{sb.removeChannel(chan);}catch(e){}}chan=null;}
+
+  function latest(room){var k=dkey(sel);for(var i=D.recs.length-1;i>=0;i--)if(D.recs[i].room===room&&dkey(new Date(D.recs[i].t))===k)return D.recs[i];return null;}
+  function isToday(r){return !!r;}
+  function hasBad(r){return r&&(r.net==="bad"||r.mic==="bad"||r.proj==="bad"||r.comp==="bad"||r.air==="bad");}
+  function ind(it,v){
+    var c=v==="ok"?"ok":v==="bad"?"bad":"na",t=v==="ok"?"ผ่าน":v==="bad"?"ไม่ผ่าน":"-";
+    return '<span class="ind '+c+'" title="'+it.label+'">'+it.ic+t+'</span>';
+  }
+  function toast(t,c){var e=$("toast");e.textContent=t;e.className="toast"+(c?" "+c:"");}
+
+  var WARN='<svg class="ico" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>';
+
+  function roomRows(onlyBad){
+    var out=[];
+    D.rooms.forEach(function(name,i){
+      if(qs&&name.toLowerCase().indexOf(qs)<0)return;
+      var r=latest(name),td=isToday(r),bad=td&&hasBad(r);
+      if(onlyBad&&!bad)return;
+      var st=!r?["",dkey(sel)===dkey(new Date())?"ยังไม่ตรวจวันนี้":"ไม่มีบันทึก"]:bad?["bad","มีปัญหา"]:["ok","พร้อมใช้งาน"];
+      var issue=bad?'<div class="issue">'+WARN+'<span>'+esc(r.note||"ไม่ผ่านบางรายการ")+'</span></div>':td?'<div class="issue none">ไม่มีปัญหา</div>':'<div class="issue none">-</div>';
+      out.push("<tr><td class='room'>"+esc(name)+"</td><td><span class='dot "+st[0]+"'></span>"+st[1]+"</td><td>"+
+        ITEMS.map(function(it){return ind(it,td?r[it.id]:null);}).join("")+"</td><td>"+issue+"</td><td style='white-space:nowrap'><button class='mini' data-act='check' data-i='"+i+"'>ตรวจ</button></td></tr>");
+    });
+    return out;
+  }
+  function render(){
+    var td=D.rooms.filter(function(n){return isToday(latest(n));}).length;
+    var bads=D.rooms.filter(function(n){var r=latest(n);return isToday(r)&&hasBad(r);}).length;
+    $("alert-cnt").textContent=bads;$("alert-cnt").style.display=bads?"":"none";
+    ["dashboard","alerts","history"].forEach(function(v){var a=$("n-"+v);if(v===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+    var head,rows;
+    if(view==="history"){
+      $("title").textContent="ประวัติการตรวจ";$("sub").textContent="บันทึกล่าสุด 100 รายการ · ใช้ร่วมกันทุกเครื่อง";
+      $("searchbox").style.display="none";$("dayctl").style.display="none";
+      head="<tr><th>วัน-เวลา</th><th>ห้อง</th><th>ผู้ตรวจ</th><th>ผลตรวจ</th><th>หมายเหตุ</th></tr>";
+      rows=D.recs.slice().reverse().slice(0,100).map(function(r){var d=new Date(r.t);
+        return "<tr><td>"+dm(d)+" "+hm(d)+"</td><td class='room'>"+esc(r.room)+"</td><td>"+esc(r.who||"-")+"</td><td>"+ITEMS.map(function(it){return ind(it,r[it.id]);}).join("")+"</td><td>"+esc(r.note||"-")+"</td></tr>";});
+    }else{
+      var ob=view==="alerts";
+      $("title").textContent=ob?"ห้องที่มีปัญหา":"ระบบตรวจความพร้อมห้องเรียน";
+      $("sub").textContent=dlabel(sel)+" · ตรวจแล้ว "+td+" จาก "+D.rooms.length+" ห้อง · มีปัญหา "+bads+" ห้อง";
+      $("searchbox").style.display="";$("dayctl").style.display="";
+      head="<tr><th>ห้อง</th><th>สถานะ</th><th>ผลตรวจ</th><th>ปัญหา</th><th></th></tr>";
+      rows=roomRows(ob);
+    }
+    $("thead").innerHTML=head;$("tbody").innerHTML=rows.join("");
+    var em=$("empty");
+    if(rows.length){em.hidden=true;}else{em.hidden=false;em.textContent=view==="alerts"?"ไม่มีห้องที่มีปัญหาในวันที่เลือก":view==="history"?"ยังไม่มีบันทึก กด + ตรวจห้อง เพื่อเริ่มต้น":"ไม่พบห้องที่ค้นหา";}
+    renderCal();$("roomlist").innerHTML=D.rooms.map(function(n){return '<option value="'+esc(n)+'">';}).join("");
+  }
+  function route(){var h=location.hash.replace("#","");view=(h==="alerts"||h==="history")?h:"dashboard";render();}
+  window.addEventListener("hashchange",route);
+  var TH_M=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"],TH_W=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"],TH_S=["อา","จ","อ","พ","พฤ","ศ","ส"];
+  function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function dlabel(d){return "วัน"+TH_W[d.getDay()]+"ที่ "+d.getDate()+" "+TH_M[d.getMonth()]+" "+(d.getFullYear()+543);}
+  function mkT(dv){var p=dv.split("-"),n=new Date(),d=new Date(+p[0],+p[1]-1,+p[2],n.getHours(),n.getMinutes());if(iso(n)!==dv)d.setHours(8,0);return d.toISOString();}
+  function setSel(d){sel=new Date(d.getFullYear(),d.getMonth(),d.getDate());cm=new Date(sel.getFullYear(),sel.getMonth(),1);render();ensureFrom(sel);}
+  function dayStatus(){var m={},out={};D.recs.forEach(function(r){var k=dkey(new Date(r.t));(m[k]=m[k]||{})[r.room]=r;});Object.keys(m).forEach(function(k){var b=false;Object.keys(m[k]).forEach(function(n){if(hasBad(m[k][n]))b=true;});out[k]=b?"bad":"ok";});return out;}
+  function renderCal(){
+    var y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),st=dayStatus(),tk=dkey(new Date()),sk=dkey(sel);
+    var h='<div class="calh"><button type="button" class="mini" data-cal="-1" aria-label="เดือนก่อนหน้า">‹</button><b>'+TH_M[m]+" "+(y+543)+'</b><button type="button" class="mini" data-cal="1" aria-label="เดือนถัดไป">›</button></div><div class="calg">';
+    TH_S.forEach(function(w){h+='<span class="wd">'+w+'</span>';});
+    for(var i=0;i<first;i++)h+="<span></span>";
+    for(var d=1;d<=n;d++){var k=y+"-"+m+"-"+d;
+      h+='<button type="button" class="cd'+(k===tk?" today":"")+'" data-d="'+k+'" aria-pressed="'+(k===sk)+'" aria-label="'+d+" "+TH_M[m]+'"><span>'+d+'</span><i class="pt '+(st[k]||"")+'"></i></button>';}
+    h+='</div><div class="leg"><span><i style="background:var(--ok)"></i>ตรวจแล้ว ไม่มีปัญหา</span><span><i style="background:var(--bad)"></i>มีรายการไม่ผ่าน</span></div>';
+    $("cal").innerHTML=h;$("d-label").textContent=dlabel(sel);
+    $("cal").hidden=!calOpen;$("d-cal").textContent=calOpen?"ซ่อนปฏิทิน":"แสดงปฏิทิน";$("d-cal").setAttribute("aria-expanded",calOpen);
+  }
+  $("cal").onclick=function(e){var b=e.target.closest("button");if(!b)return;var c=b.getAttribute("data-cal"),dd=b.getAttribute("data-d");
+    if(c){cm=new Date(cm.getFullYear(),cm.getMonth()+(+c),1);renderCal();ensureFrom(cm);return;}
+    if(dd){var p=dd.split("-");setSel(new Date(+p[0],+p[1],+p[2]));}};
+  $("d-prev").onclick=function(){setSel(new Date(sel.getFullYear(),sel.getMonth(),sel.getDate()-1));};
+  $("d-next").onclick=function(){setSel(new Date(sel.getFullYear(),sel.getMonth(),sel.getDate()+1));};
+  $("d-today").onclick=function(){setSel(new Date());};
+  $("d-cal").onclick=function(){calOpen=!calOpen;renderCal();};
+  var box=$("checks");
+  ITEMS.forEach(function(it){
+    var d=document.createElement("div");d.className="chk";
+    d.innerHTML='<div class="q">'+it.ic+it.q+'</div><div class="opts"><div><input type="radio" name="'+it.id+'" id="'+it.id+'-ok" value="ok"><label for="'+it.id+'-ok">ผ่าน</label></div><div><input type="radio" name="'+it.id+'" id="'+it.id+'-bad" value="bad"><label for="'+it.id+'-bad">ไม่ผ่าน</label></div></div>';
+    box.appendChild(d);
+  });
+  function val(id){var r=document.querySelector('input[name="'+id+'"]:checked');return r?r.value:null;}
+  function ferr(t){$("ferr").textContent=t;$("ferr").className="toast err";}
+  function openForm(room){
+    document.querySelectorAll("#checks input").forEach(function(i){i.checked=false;});
+    $("f-room").value=room||"";$("f-who").value=cur?cur.name:"";$("f-date").max=iso(new Date());$("f-date").value=iso(sel>new Date()?new Date():sel);$("f-note").value="";ferr("");
+    var d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
+    (room?document.querySelector("#checks input"):$("f-room")).focus();
+  }
+  function closeForm(){var d=$("dlg");if(d.close)d.close();else d.removeAttribute("open");}
+  $("open").onclick=function(){openForm("");};
+  $("cancel").onclick=closeForm;
+  $("save").onclick=function(){
+    var room=$("f-room").value.trim();
+    if(!room){ferr("กรุณาระบุห้องเรียน");return;}
+    for(var i=0;i<ITEMS.length;i++){if(!val(ITEMS[i].id)){ferr("ยังไม่ได้เลือกผลของ: "+ITEMS[i].label);return;}}
+    var dv=$("f-date").value;if(!dv){ferr("กรุณาเลือกวันที่");return;}
+    var rec={t:mkT(dv),room:room,who:$("f-who").value.trim(),by:cur?cur.u:"",net:val("net"),mic:val("mic"),proj:val("proj"),comp:val("comp"),air:val("air"),note:$("f-note").value.trim()};
+    if(hasBad(rec)&&!rec.note){ferr("มีรายการไม่ผ่าน กรุณาระบุอาการในหมายเหตุ");return;}
+    var btn=$("save");btn.disabled=true;btn.textContent="กำลังบันทึก…";ferr("");
+    var p=Promise.resolve();
+    if(D.rooms.indexOf(room)<0)p=sb.from("rooms").insert({name:room}).then(function(r){if(r.error&&r.error.code!=="23505")throw r.error;});
+    p.then(function(){
+      return sb.from("records").insert({room:room,checked_at:rec.t,who:rec.who,by_user:cur.id,by_username:cur.u,net:rec.net,mic:rec.mic,proj:rec.proj,comp:rec.comp,air:rec.air,note:rec.note}).select().single();
+    }).then(function(r){
+      if(r.error)throw r.error;
+      if(D.rooms.indexOf(room)<0)D.rooms.push(room);
+      addRec(dbRec(r.data));
+      closeForm();sel=new Date(rec.t);sel.setHours(0,0,0,0);cm=new Date(sel.getFullYear(),sel.getMonth(),1);render();ensureFrom(sel);
+      toast("บันทึกผลตรวจห้อง "+room+" แล้ว","good");
+    }).catch(function(e){ferr("บันทึกไม่สำเร็จ: "+fail(e));}).then(function(){btn.disabled=false;btn.textContent="บันทึกผลตรวจ";});
+  };
+
+  $("q").oninput=function(){qs=this.value.trim().toLowerCase();render();};
+  var armedDel=null;
+  $("tbody").onclick=function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var i=+b.getAttribute("data-i"),act=b.getAttribute("data-act");
+    if(act==="check"){openForm(D.rooms[i]);return;}
+    if(act==="del"){
+      if(armedDel!==i){armedDel=i;b.textContent="ยืนยันลบ";setTimeout(function(){armedDel=null;if(b.isConnected)b.textContent="ลบ";},3500);return;}
+      D.rooms.splice(i,1);save();armedDel=null;render();toast("ลบห้องออกจากรายการแล้ว (ประวัติยังอยู่)","good");
+    }
+  };
+
+  $("copy").onclick=function(){
+    var d=sel,lines=["สรุปการตรวจห้องเรียน "+pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+(d.getFullYear()+543)],n=0;
+    D.rooms.forEach(function(name){
+      var r=latest(name);if(!isToday(r))return;n++;
+      var p=[];ITEMS.forEach(function(it){if(r[it.id]==="bad")p.push(it.label);});
+      lines.push((p.length?"⚠️ ":"✅ ")+name+(p.length?" ไม่ผ่าน: "+p.join(", ")+(r.note?" ("+r.note+")":""):" พร้อมใช้งาน"));
+    });
+    if(!n){toast("วันที่เลือกยังไม่มีบันทึกให้คัดลอก","err");return;}
+    var text=lines.join("\n");
+    function fb(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);toast(ok?"คัดลอกสรุปแล้ว":"คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกด้วยตนเอง",ok?"good":"err");}
+    try{navigator.clipboard.writeText(text).then(function(){toast("คัดลอกสรุปแล้ว","good");},fb);}catch(e){fb();}
+  };
+  var armed=false;
+  $("clear").onclick=function(){
+    var b=this;
+    if(!armed){armed=true;b.textContent="กดอีกครั้งเพื่อยืนยัน";setTimeout(function(){armed=false;b.textContent="ล้างผลตรวจทั้งหมด";},4000);return;}
+    armed=false;b.textContent="ล้างผลตรวจทั้งหมด";
+    sb.from("records").delete().not("id","is",null).then(function(r){
+      if(r.error){toast("ล้างไม่สำเร็จ: "+fail(r.error),"err");return;}
+      D.recs=[];render();toast("ล้างผลตรวจทั้งหมดแล้ว (รายชื่อห้องและผู้ใช้ยังอยู่)","good");
+    });
+  };
+
+
+  /* ===== เข้าสู่ระบบ (Supabase Auth: ชื่อผู้ใช้ → อีเมลภายใน) ===== */
+  var RK="nr-cic-remember",gmode="login",busyNow=false,hasAdmin=false,usersCache={profiles:[],allowed:[]};
+  var EMAIL_DOMAIN=CFG.EMAIL_DOMAIN||"nrcheck.app";
+  var ROLE={admin:"ผู้ดูแลระบบ",inspector:"ผู้ตรวจ"};
+  function roleName(r){return ROLE[r]||r;}
+  function normU(s){return String(s||"").trim().toLowerCase();}
+  function toEmail(u){return u+"@"+EMAIL_DOMAIN;}
+  function okUser(u){return /^[a-z0-9._-]{2,40}$/.test(u);}
+  var USER_MSG="ชื่อผู้ใช้ใช้ได้เฉพาะ a-z, 0-9, จุด, ขีดกลาง, ขีดล่าง (2–40 ตัว) ไม่มีช่องว่าง";
+  /* เก็บเซสชันใน localStorage เมื่อติ๊ก "จดจำ" ไม่เช่นนั้นใช้ sessionStorage (ปิดแท็บแล้วออกจากระบบ) */
+  function pick(){try{return localStorage.getItem(RK)==="1"?localStorage:sessionStorage;}catch(e){return sessionStorage;}}
+  var store={getItem:function(k){try{return pick().getItem(k);}catch(e){return null;}},setItem:function(k,v){try{pick().setItem(k,v);}catch(e){}},removeItem:function(k){try{localStorage.removeItem(k);sessionStorage.removeItem(k);}catch(e){}}};
+
+  $("g-items").innerHTML=ITEMS.map(function(it){return "<li>"+it.ic+it.label+"</li>";}).join("");
+  function gerr(t){$("g-err").textContent=t||"";}
+  function busy(b){busyNow=b;$("g-go").disabled=b;$("g-go").textContent=b?"กำลังดำเนินการ…":(gmode==="setup"?"สร้างบัญชีและเข้าใช้งาน":gmode==="register"?"ลงทะเบียนและเข้าใช้งาน":"เข้าสู่ระบบ");}
+  function setMode(m){
+    gmode=m;var s=m==="setup",rg=m==="register";
+    $("g-title").textContent=s?"ตั้งค่าครั้งแรก":rg?"ลงทะเบียน":"เข้าสู่ระบบ";
+    $("g-sub").textContent=s?"สร้างบัญชีผู้ดูแลระบบคนแรก (ทำได้ครั้งเดียว) แล้วเพิ่มผู้ตรวจคนอื่นได้ภายหลัง":rg?"สำหรับผู้ที่ผู้ดูแลระบบอนุญาตชื่อผู้ใช้ไว้แล้ว ตั้งรหัสผ่านของคุณเอง":"กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าใช้งาน";
+    $("g-hint").textContent=s?"ผลตรวจเก็บในฐานข้อมูลกลาง ใช้ร่วมกันได้ทุกเครื่อง":rg?"ถ้าลงทะเบียนไม่ได้ ให้ผู้ดูแลระบบเพิ่มชื่อผู้ใช้ของคุณก่อน":"ลืมรหัสผ่าน ให้ติดต่อผู้ดูแลระบบ";
+    $("g-name-f").hidden=!s;$("g-pass2-f").hidden=!(s||rg);$("g-rem-f").hidden=s;
+    var sw=$("g-switch");sw.hidden=s;sw.textContent=rg?"กลับไปเข้าสู่ระบบ":"ลงทะเบียนผู้ใช้ใหม่";
+    $("g-pass").setAttribute("autocomplete",(s||rg)?"new-password":"current-password");
+    ["g-name","g-user","g-pass","g-pass2"].forEach(function(i){$(i).value="";});
+    $("g-pass").type="password";$("g-pass2").type="password";$("g-toggle").textContent="แสดง";$("g-toggle").setAttribute("aria-pressed","false");
+    gerr("");busy(false);
+  }
+  $("g-switch").onclick=function(){setMode(gmode==="register"?"login":"register");};
+  $("g-toggle").onclick=function(){var i=$("g-pass"),show=i.type==="password";i.type=show?"text":"password";this.textContent=show?"ซ่อน":"แสดง";this.setAttribute("aria-pressed",show);this.setAttribute("aria-label",show?"ซ่อนรหัสผ่าน":"แสดงรหัสผ่าน");};
+
+  function showGate(){
+    $("app").hidden=true;$("gate").hidden=false;
+    if(!sb){setMode("login");$("g-go").disabled=true;$("g-switch").hidden=true;gerr("ยังไม่ได้ตั้งค่าฐานข้อมูล: แก้ไฟล์ config.js ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY (ดู README)");return;}
+    setMode("login");$("g-go").disabled=true;gerr("กำลังเชื่อมต่อฐานข้อมูล…");
+    sb.rpc("has_admin").then(function(r){
+      if(r.error){gerr("เชื่อมต่อฐานข้อมูลไม่ได้: "+fail(r.error)+" (ตรวจว่ารัน schema.sql แล้ว)");return;}
+      hasAdmin=!!r.data;setMode(hasAdmin?"login":"setup");
+      (gmode==="setup"?$("g-name"):$("g-user")).focus();
+    },function(e){gerr("เชื่อมต่อฐานข้อมูลไม่ได้: "+fail(e));});
+  }
+  function getProfile(uid){
+    return sb.from("profiles").select("*").eq("id",uid).maybeSingle().then(function(r){
+      if(r.error)throw r.error;
+      if(!r.data)throw new Error("ไม่พบโปรไฟล์ผู้ใช้");
+      if(!r.data.active)throw new Error("บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
+      return {id:r.data.id,u:r.data.username,name:r.data.name,role:r.data.role};
+    });
+  }
+  function enter(rec){
+    cur=rec;$("gate").hidden=true;$("app").hidden=false;
+    $("who-name").textContent=rec.name;$("who-role").textContent=roleName(rec.role);
+    var adm=rec.role==="admin";$("users").hidden=!adm;$("clear").hidden=!adm;
+    D={rooms:[],recs:[]};sel=new Date();sel.setHours(0,0,0,0);cm=new Date(sel.getFullYear(),sel.getMonth(),1);
+    $("tbody").innerHTML="";$("thead").innerHTML="";toast("กำลังโหลดข้อมูล…");
+    load().then(function(){toast("");route();subscribe();window.scrollTo(0,0);},function(e){toast("โหลดข้อมูลไม่สำเร็จ: "+fail(e),"err");});
+  }
+  function leave(){
+    var was=cur;cur=null;unsubscribe();
+    ["dlg","udlg"].forEach(function(i){var d=$(i);if(d.close)d.close();else d.removeAttribute("open");});
+    $("tbody").innerHTML="";$("thead").innerHTML="";toast("");D={rooms:[],recs:[]};
+    var done=function(){try{localStorage.removeItem(RK);}catch(e){}showGate();};
+    if(was&&sb)sb.auth.signOut().then(done,done);else done();
+  }
+  $("logout").onclick=leave;
+
+  function afterAuth(session){
+    if(!session)throw new Error("ยังไม่ได้เข้าสู่ระบบ — ตรวจว่าปิด “Confirm email” ใน Supabase แล้ว (ดู README)");
+    return getProfile(session.user.id).then(function(rec){busy(false);enter(rec);},function(e){
+      return sb.auth.signOut().then(function(){throw e;});
+    });
+  }
+  function doLogin(){
+    var u=normU($("g-user").value),pw=$("g-pass").value;
+    if(!u||!pw){gerr("กรุณากรอกชื่อผู้ใช้และรหัสผ่าน");return;}
+    gerr("");busy(true);
+    try{localStorage.setItem(RK,$("g-remember").checked?"1":"0");}catch(e){}
+    sb.auth.signInWithPassword({email:toEmail(u),password:pw}).then(function(r){
+      if(r.error){busy(false);gerr(/invalid login/i.test(r.error.message)?"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง":fail(r.error));$("g-pass").value="";$("g-pass").focus();return;}
+      return afterAuth(r.data.session);
+    }).catch(function(e){busy(false);gerr(fail(e));});
+  }
+  function doSignUp(setup){
+    var name=$("g-name").value.trim(),u=normU($("g-user").value),p=$("g-pass").value,p2=$("g-pass2").value;
+    if(!okUser(u)){gerr(USER_MSG);return;}
+    if(p.length<6){gerr("รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร");return;}
+    if(p!==p2){gerr("รหัสผ่านสองช่องไม่ตรงกัน");return;}
+    gerr("");busy(true);
+    try{localStorage.setItem(RK,"0");}catch(e){}
+    sb.auth.signUp({email:toEmail(u),password:p,options:{data:{name:name||u}}}).then(function(r){
+      if(r.error){
+        busy(false);
+        var m=r.error.message||"";
+        gerr(/username_not_allowed|database error/i.test(m)?"ชื่อผู้ใช้นี้ยังไม่ได้รับอนุญาต ให้ผู้ดูแลระบบเพิ่มชื่อก่อน":/already registered/i.test(m)?"ชื่อผู้ใช้นี้ลงทะเบียนไปแล้ว":m);
+        return;
+      }
+      return afterAuth(r.data.session);
+    }).catch(function(e){busy(false);gerr(fail(e));});
+  }
+  $("auth").onsubmit=function(e){e.preventDefault();if(busyNow||!sb)return;if(gmode==="setup")doSignUp(true);else if(gmode==="register")doSignUp(false);else doLogin();};
+
+  /* ===== จัดการผู้ใช้ (เฉพาะผู้ดูแลระบบ) ===== */
+  function uerr(t,c){var e=$("uerr");e.textContent=t||"";e.className="toast"+(c?" "+c:"");}
+  function loadUsers(){
+    return Promise.all([sb.from("profiles").select("*").order("created_at",{ascending:true}),sb.from("allowed_users").select("*").order("created_at",{ascending:true})]).then(function(r){
+      if(r[0].error)throw r[0].error;if(r[1].error)throw r[1].error;
+      usersCache={profiles:r[0].data,allowed:r[1].data};renderUsers();
+    }).catch(function(e){uerr("โหลดรายชื่อไม่สำเร็จ: "+fail(e),"err");});
+  }
+  function renderUsers(){
+    var h=usersCache.profiles.map(function(x){
+      var me=cur&&x.id===cur.id;
+      return '<div class="urow"><div class="ui"><b>'+esc(x.name)+'</b>'+(me?'<span class="you">คุณ</span>':'')+(x.active?'':'<span class="you">ปิดใช้งาน</span>')+'<small>'+esc(x.username)+' · '+roleName(x.role)+'</small></div><div class="ua">'+
+        (me?'':'<button type="button" class="mini" data-ua="role" data-id="'+x.id+'">'+(x.role==="admin"?"เปลี่ยนเป็นผู้ตรวจ":"เปลี่ยนเป็นผู้ดูแล")+'</button><button type="button" class="mini x" data-ua="act" data-id="'+x.id+'">'+(x.active?"ปิดใช้งาน":"เปิดใช้งาน")+'</button>')+'</div></div>';
+    }).join("");
+    h+=usersCache.allowed.map(function(x){
+      return '<div class="urow"><div class="ui"><b>'+esc(x.name)+'</b><span class="you">รอลงทะเบียน</span><small>'+esc(x.username)+' · '+roleName(x.role)+'</small></div><div class="ua"><button type="button" class="mini x" data-ua="rm" data-id="'+esc(x.username)+'">ยกเลิก</button></div></div>';
+    }).join("");
+    $("ulist").innerHTML=h;
+  }
+  function openUsers(){uerr("");$("ulist").innerHTML='<p class="g-hint">กำลังโหลด…</p>';var d=$("udlg");if(d.showModal)d.showModal();else d.setAttribute("open","");loadUsers();}
+  $("users").onclick=openUsers;
+  $("uclose").onclick=function(){var d=$("udlg");if(d.close)d.close();else d.removeAttribute("open");};
+  $("ulist").onclick=function(e){
+    var b=e.target.closest("button");if(!b||!cur||cur.role!=="admin")return;
+    var a=b.getAttribute("data-ua"),id=b.getAttribute("data-id"),x=null;
+    usersCache.profiles.forEach(function(y){if(y.id===id)x=y;});
+    uerr("");
+    var done=function(r,msg){if(r.error){uerr("ไม่สำเร็จ: "+fail(r.error),"err");return;}loadUsers().then(function(){uerr(msg,"good");});};
+    if(a==="role"&&x&&x.id!==cur.id){sb.from("profiles").update({role:x.role==="admin"?"inspector":"admin"}).eq("id",id).then(function(r){done(r,"เปลี่ยนสิทธิ์ของ "+x.name+" แล้ว");});return;}
+    if(a==="act"&&x&&x.id!==cur.id){sb.from("profiles").update({active:!x.active}).eq("id",id).then(function(r){done(r,(x.active?"ปิดใช้งาน ":"เปิดใช้งาน ")+x.name+" แล้ว");});return;}
+    if(a==="rm"){sb.from("allowed_users").delete().eq("username",id).then(function(r){done(r,"ยกเลิกการอนุญาต "+id+" แล้ว");});}
+  };
+  $("uadd").onclick=function(){
+    if(!cur||cur.role!=="admin")return;
+    var name=$("u-name").value.trim(),u=normU($("u-user").value),role=$("u-role").value==="admin"?"admin":"inspector";
+    if(!okUser(u)){uerr(USER_MSG,"err");return;}
+    if(usersCache.profiles.some(function(x){return x.username===u;})||usersCache.allowed.some(function(x){return x.username===u;})){uerr("มีชื่อผู้ใช้นี้อยู่แล้ว","err");return;}
+    sb.from("allowed_users").insert({username:u,name:name||u,role:role}).then(function(r){
+      if(r.error){uerr("เพิ่มไม่สำเร็จ: "+fail(r.error),"err");return;}
+      ["u-name","u-user"].forEach(function(i){$(i).value="";});
+      loadUsers().then(function(){uerr("อนุญาต "+(name||u)+" แล้ว — ให้เจ้าตัวกด “ลงทะเบียน” ที่หน้าเข้าสู่ระบบ","good");});
+    });
+  };
+
+  /* ===== เริ่มระบบ ===== */
+  var configured=window.supabase&&CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&!/YOUR_/.test(CFG.SUPABASE_URL+CFG.SUPABASE_ANON_KEY);
+  if(configured){
+    sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{storage:store,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT"&&cur)leave();});
+    sb.auth.getSession().then(function(r){
+      if(r.data&&r.data.session)return getProfile(r.data.session.user.id).then(enter,function(e){return sb.auth.signOut().then(function(){showGate();gerr(fail(e));});});
+      showGate();
+    },function(){showGate();});
+  }else showGate();
+})();
+</script>
+</body>
+</html>
